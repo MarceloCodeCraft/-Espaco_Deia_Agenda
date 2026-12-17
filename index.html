@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fdf2f5">
+<link rel="icon" href="data:,">
+<title>Espaço Déia — Agenda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf3f6;
+    --bg-soft:#fbe9ef;
+    --card:#ffffff;
+    --ink:#4a2b36;
+    --ink-soft:#8a6472;
+    --rose:#c94f74;
+    --rose-deep:#a83a5c;
+    --rose-soft:#fbe3eb;
+    --rose-line:#f2cfdb;
+    --green:#1f8a52;
+    --green-soft:#e3f4ea;
+    --amber:#9a6a12;
+    --amber-soft:#fdf0d3;
+    --grey-soft:#f1e7eb;
+    --red:#b3374a;
+    --shadow:0 10px 30px rgba(168,58,92,.10);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.45;
+    padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid rgba(201,79,116,.45);outline-offset:2px}
+
+  /* ---------- topo ---------- */
+  header{
+    position:relative;overflow:hidden;
+    background:linear-gradient(160deg,#fff7f9 0%,#fbe3eb 58%,#f8d3df 100%);
+    border-bottom:1px solid var(--rose-line);
+    padding:26px 20px 22px;
+  }
+  header .petals{position:absolute;right:-30px;top:-46px;width:210px;height:210px;opacity:.5;pointer-events:none}
+  .brand{position:relative;max-width:880px;margin:0 auto}
+  .brand .over{font-size:.78rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--rose-deep)}
+  .brand h1{font-family:"Marcellus",serif;font-weight:400;font-size:clamp(2rem,7vw,2.9rem);line-height:1.08;margin:4px 0 2px;color:#5b2438}
+  .brand p{margin:0;color:var(--ink-soft);font-weight:600}
+  .brand .today-line{margin-top:12px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);border:1px solid var(--rose-line);border-radius:999px;padding:7px 14px;font-size:.9rem;font-weight:700;color:var(--rose-deep)}
+
+  main{max-width:880px;margin:0 auto;padding:18px 16px 8px}
+  .view{display:none}
+  .view.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.view.active{animation:none}html{scroll-behavior:auto}}
+
+  h2.section{font-size:1.25rem;margin:22px 2px 12px}
+  h2.section:first-child{margin-top:2px}
+
+  /* ---------- resumo ---------- */
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .summary .box{background:var(--card);border:1px solid var(--rose-line);border-radius:var(--radius);padding:14px 12px;box-shadow:var(--shadow);text-align:center}
+  .summary .num{font-size:1.45rem;font-weight:800;color:var(--rose-deep);line-height:1.15;overflow-wrap:anywhere}
+  .summary .num.money{font-size:1.12rem;padding-top:4px}
+  .summary .lbl{font-size:.8rem;font-weight:700;color:var(--ink-soft);margin-top:2px}
+
+  /* ---------- filtros / busca ---------- */
+  .segmented{display:flex;background:var(--rose-soft);border:1px solid var(--rose-line);border-radius:999px;padding:4px;gap:4px;margin:18px 0 14px}
+  .segmented button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;font-weight:800;color:var(--ink-soft);padding:8px 4px}
+  .segmented button.on{background:#fff;color:var(--rose-deep);box-shadow:0 3px 10px rgba(168,58,92,.14)}
+  .search{position:relative;margin-bottom:14px}
+  .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--ink-soft)}
+  .search input{width:100%;min-height:54px;border:1px solid var(--rose-line);border-radius:999px;background:#fff;padding:12px 18px 12px 46px;font-size:1rem;box-shadow:var(--shadow)}
+  .search input::placeholder{color:#b78d9b}
+
+  /* ---------- cartões ---------- */
+  .list{display:grid;gap:12px}
+  .card{background:var(--card);border:1px solid var(--rose-line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .appt{display:flex;gap:14px}
+  .appt .time{flex:0 0 64px;text-align:center;background:var(--bg-soft);border-radius:14px;padding:10px 4px;height:fit-content}
+  .appt .time .hh{font-size:1.15rem;font-weight:800;color:var(--rose-deep);line-height:1.1}
+  .appt .time .dd{font-size:.72rem;font-weight:800;color:var(--ink-soft);text-transform:uppercase;margin-top:3px}
+  .appt .body{flex:1;min-width:0}
+  .appt .who{font-size:1.08rem;font-weight:800;overflow-wrap:anywhere}
+  .appt .proc{color:var(--rose-deep);font-weight:700}
+  .appt .desc{color:var(--ink-soft);margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}
+  .appt .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 11px;font-size:.8rem;font-weight:800}
+  .pill.price{background:var(--rose-soft);color:var(--rose-deep)}
+  .pill.pay{background:var(--grey-soft);color:var(--ink-soft)}
+  .pill.st-agendado{background:var(--amber-soft);color:var(--amber)}
+  .pill.st-confirmado{background:var(--green-soft);color:var(--green)}
+  .pill.st-realizado{background:#e6e0f7;color:#5a439e}
+  .pill.st-cancelado{background:#f6e3e6;color:var(--red);text-decoration:line-through}
+  .card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{min-height:46px;border-radius:999px;border:1px solid var(--rose-line);background:#fff;padding:10px 18px;font-weight:800;color:var(--rose-deep);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:.95rem}
+  .btn svg{width:18px;height:18px;flex:0 0 auto}
+  .btn.primary{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 8px 18px rgba(201,79,116,.28)}
+  .btn.primary:active{background:var(--rose-deep)}
+  .btn.soft{background:var(--rose-soft);border-color:transparent}
+  .btn.whats{background:var(--green-soft);border-color:transparent;color:var(--green)}
+  .btn.danger{background:#fff;border-color:#eec3cb;color:var(--red)}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .appt.cancelled{opacity:.62}
+
+  .client .who{font-size:1.12rem;font-weight:800;overflow-wrap:anywhere}
+  .client .line{color:var(--ink-soft);font-weight:600;overflow-wrap:anywhere;margin-top:2px}
+  .client .obs{color:var(--ink-soft);margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .client .next{margin-top:10px;background:var(--bg-soft);border-radius:12px;padding:9px 12px;font-size:.92rem;font-weight:700;color:var(--rose-deep)}
+
+  .empty{text-align:center;background:#fff;border:1.5px dashed var(--rose-line);border-radius:var(--radius);padding:34px 22px;color:var(--ink-soft)}
+  .empty .big{font-size:1.12rem;font-weight:800;color:var(--ink);margin-bottom:6px}
+  .empty .btn{margin-top:16px}
+  .day-title{font-size:.85rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:18px 4px 8px}
+  .day-title:first-child{margin-top:0}
+
+  /* ---------- mais / backup ---------- */
+  .info-card{background:#fff;border:1px solid var(--rose-line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+  .info-card h3{margin:0 0 8px;font-size:1.1rem}
+  .info-card p{margin:0 0 14px;color:var(--ink-soft);font-weight:600}
+  .info-card .row{display:grid;gap:10px}
+  @media(min-width:560px){.info-card .row{grid-template-columns:1fr 1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip-static{background:var(--rose-soft);color:var(--rose-deep);font-weight:800;border-radius:999px;padding:8px 14px;font-size:.92rem}
+  .steps{margin:0;padding-left:22px;color:var(--ink-soft);font-weight:600;display:grid;gap:6px}
+
+  /* ---------- navegação inferior ---------- */
+  nav.bottom{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(520px,calc(100% - 24px));z-index:40;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+    border:1px solid var(--rose-line);border-radius:999px;box-shadow:0 14px 34px rgba(168,58,92,.20);
+    display:flex;padding:6px;gap:4px;
+  }
+  nav.bottom button{flex:1;min-height:54px;border:0;border-radius:999px;background:transparent;font-weight:800;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.82rem;padding:4px}
+  nav.bottom button svg{width:22px;height:22px}
+  nav.bottom button.on{background:var(--rose-soft);color:var(--rose-deep)}
+
+  .fab{
+    position:fixed;right:max(16px,calc(50% - 424px));z-index:41;
+    bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    min-height:56px;border:0;border-radius:999px;padding:14px 22px;
+    background:var(--rose);color:#fff;font-weight:800;font-size:1rem;
+    box-shadow:0 14px 28px rgba(201,79,116,.38);
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .fab svg{width:20px;height:20px}
+  .fab:active{background:var(--rose-deep)}
+
+  /* ---------- formulários (folha inferior) ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(74,43,54,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+  .overlay.open{display:flex}
+  .sheet{background:#fff;width:min(640px,100%);max-height:92dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 20px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(min-width:640px){.overlay{align-items:center;padding:20px}.sheet{border-radius:26px}}
+  .grab{width:44px;height:5px;border-radius:99px;background:var(--rose-line);margin:6px auto 14px}
+  .sheet h3{margin:0 0 4px;font-size:1.3rem}
+  .sheet .sub{color:var(--ink-soft);font-weight:600;margin:0 0 16px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:800;margin-bottom:6px;font-size:.95rem}
+  .field label .opt{color:var(--ink-soft);font-weight:600}
+  .field input,.field select,.field textarea{
+    width:100%;min-height:54px;border:1px solid var(--rose-line);border-radius:14px;
+    background:#fffafb;padding:12px 14px;font-size:1rem;
+  }
+  .field textarea{min-height:76px;resize:vertical}
+  .field .hint{font-size:.85rem;color:var(--ink-soft);font-weight:600;margin-top:5px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .proc-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .proc-chips button{min-height:48px;border-radius:999px;border:1.5px solid var(--rose-line);background:#fff;padding:10px 16px;font-weight:800;color:var(--ink-soft)}
+  .proc-chips button.on{background:var(--rose);border-color:var(--rose);color:#fff}
+  .form-error{display:none;background:#fbe7ea;border:1px solid #eec3cb;color:var(--red);font-weight:700;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .form-error.show{display:block}
+  .sheet-actions{display:grid;gap:10px;margin-top:18px}
+  .sheet-actions .btn{min-height:56px;font-size:1.02rem}
+  .confirm-text{color:var(--ink-soft);font-weight:600;margin:0 0 6px}
+  .confirm-text strong{color:var(--ink)}
+
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,16px);z-index:80;
+    bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#5b2438;color:#fff;font-weight:800;border-radius:999px;padding:13px 22px;
+    box-shadow:0 14px 30px rgba(74,43,54,.35);opacity:0;pointer-events:none;transition:.22s ease;
+    max-width:calc(100% - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- orçamento ---------- */
+  .view-sub{color:var(--ink-soft);font-weight:600;margin:-4px 2px 14px}
+  .quote-card{padding:20px}
+  .pay-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .pay-chips button{min-height:48px;border-radius:999px;border:1.5px solid var(--rose-line);background:#fff;padding:10px 16px;font-weight:800;color:var(--ink-soft)}
+  .pay-chips button.on{background:var(--green-soft);border-color:transparent;color:var(--green)}
+  .pay-chips button.on::before{content:"✓ "}
+  .preview-label{font-weight:800;margin:20px 0 8px}
+  .quote-preview{background:linear-gradient(160deg,#f8eaf0,#f3e2ea);border:1px solid var(--rose-line);border-radius:18px;padding:14px}
+  .bubble{background:#dcf6e3;border-radius:16px 16px 4px 16px;padding:14px 16px;margin-left:auto;max-width:94%;box-shadow:0 4px 12px rgba(74,43,54,.10);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.98rem;color:#33413a}
+  .bubble strong{color:#22332a}
+  .quote-actions{display:grid;gap:10px;margin-top:16px}
+  .quote-actions .btn{min-height:56px;font-size:1.02rem}
+  .btn.whats-solid{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 18px rgba(31,138,82,.25)}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="petals" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+    <circle cx="150" cy="40" r="58" stroke="#e79db4" stroke-width="1.5"/>
+    <circle cx="150" cy="40" r="40" stroke="#e79db4" stroke-width="1.5"/>
+    <circle cx="150" cy="40" r="22" stroke="#e79db4" stroke-width="1.5"/>
+    <circle cx="96" cy="104" r="30" stroke="#eeb3c4" stroke-width="1.5"/>
+    <circle cx="196" cy="128" r="24" stroke="#eeb3c4" stroke-width="1.5"/>
+  </svg>
+  <div class="brand">
+    <div class="over">Centro de Estética</div>
+    <h1>Espaço Déia</h1>
+    <p>Sua agenda de clientes e procedimentos</p>
+    <span class="today-line" id="todayLine"></span>
+  </div>
+</header>
+
+<main>
+  <!-- ===== AGENDA ===== -->
+  <section class="view active" id="view-agenda" aria-label="Agenda">
+    <div class="summary">
+      <div class="box"><div class="num" id="sumToday">0</div><div class="lbl">Atendimentos hoje</div></div>
+      <div class="box"><div class="num" id="sumUpcoming">0</div><div class="lbl">Próximos marcados</div></div>
+      <div class="box"><div class="num money" id="sumMonth">R$ 0,00</div><div class="lbl">Recebido no mês</div></div>
+    </div>
+
+    <div class="segmented" role="tablist" aria-label="Filtro da agenda">
+      <button type="button" data-filter="hoje" class="on">Hoje</button>
+      <button type="button" data-filter="proximos">Próximos</button>
+      <button type="button" data-filter="todos">Todos</button>
+    </div>
+
+    <div id="agendaList"></div>
+  </section>
+
+  <!-- ===== CLIENTES ===== -->
+  <section class="view" id="view-clientes" aria-label="Clientes">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="clientSearch" placeholder="Buscar cliente pelo nome…" aria-label="Buscar cliente pelo nome">
+    </div>
+    <div id="clientList" class="list"></div>
+  </section>
+
+  <!-- ===== ORÇAMENTO ===== -->
+  <section class="view" id="view-orcamento" aria-label="Enviar orçamento">
+    <h2 class="section">Enviar orçamento</h2>
+    <p class="view-sub">Monte do seu jeito — procedimento, descrição, valor e as formas de pagamento que você aceita. A cliente recebe prontinho no WhatsApp e escolhe como pagar.</p>
+    <div class="card quote-card">
+      <div class="form-error" id="qError"></div>
+      <div class="field">
+        <label for="qClient">Cliente</label>
+        <select id="qClient"></select>
+      </div>
+      <div id="qManual" style="display:none">
+        <div class="two">
+          <div class="field">
+            <label for="qName">Nome dela</label>
+            <input id="qName" type="text" autocomplete="name" placeholder="Ex.: Maria">
+          </div>
+          <div class="field">
+            <label for="qPhone">WhatsApp dela</label>
+            <input id="qPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 98765-4321">
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Procedimento</label>
+        <div class="proc-chips" id="qProcChips"></div>
+      </div>
+      <div class="field" id="qOtherField" style="display:none">
+        <label for="qOtherProc">Qual é o serviço?</label>
+        <input id="qOtherProc" type="text" placeholder="Descreva o serviço do seu jeito">
+      </div>
+      <div class="field">
+        <label for="qDesc">Descrição <span class="opt">(opcional)</span></label>
+        <textarea id="qDesc" placeholder="Ex.: aplicação na testa e ao redor dos olhos, com retorno em 15 dias…"></textarea>
+      </div>
+      <div class="field">
+        <label for="qPrice">Valor (R$)</label>
+        <input id="qPrice" type="text" inputmode="decimal" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Formas de pagamento que você aceita</label>
+        <div class="pay-chips" id="qPayChips"></div>
+        <div class="hint">Marque as que valem para este orçamento — na mensagem, a cliente escolhe a melhor para ela.</div>
+      </div>
+      <div class="field" id="qParcelField" style="display:none">
+        <label for="qParcelas">Parcelado em até quantas vezes?</label>
+        <select id="qParcelas">
+          <option value="2">2x</option>
+          <option value="3" selected>3x</option>
+          <option value="4">4x</option>
+          <option value="5">5x</option>
+          <option value="6">6x</option>
+          <option value="8">8x</option>
+          <option value="10">10x</option>
+          <option value="12">12x</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="qNote">Recado extra <span class="opt">(opcional)</span></label>
+        <textarea id="qNote" placeholder="Ex.: orçamento válido por 7 dias. Tenho horários na quinta e na sexta!"></textarea>
+      </div>
+      <div class="preview-label">Prévia da mensagem</div>
+      <div class="quote-preview"><div class="bubble" id="qPreview"></div></div>
+      <div class="quote-actions">
+        <a class="btn whats-solid block" id="qSend" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+          Enviar pelo WhatsApp
+        </a>
+        <button type="button" class="btn soft block" id="qCopy">Copiar mensagem</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIS ===== -->
+  <section class="view" id="view-mais" aria-label="Backup e ajuda">
+    <div class="info-card">
+      <h3>Backup dos dados</h3>
+      <p>Suas clientes e agendamentos ficam salvos neste aparelho. Baixe o backup de vez em quando e guarde o arquivo — se trocar de celular, é só restaurar aqui.</p>
+      <div class="row">
+        <button type="button" class="btn primary" id="btnBackup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>
+          Baixar backup
+        </button>
+        <button type="button" class="btn soft" id="btnRestore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M4 19h16"/></svg>
+          Restaurar backup
+        </button>
+      </div>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      <p class="hint" style="margin:12px 0 0;font-size:.88rem;color:var(--ink-soft);font-weight:600">Restaurar substitui os dados atuais pelos do arquivo.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Procedimentos</h3>
+      <p>Os botões rápidos que aparecem ao agendar:</p>
+      <div class="chips">
+        <span class="chip-static">Botox</span>
+        <span class="chip-static">Preenchimento</span>
+        <span class="chip-static">Enzimas — redução de gordura</span>
+        <span class="chip-static">Bigode chinês</span>
+      </div>
+      <p style="margin:14px 0 0">Para qualquer outro serviço, escolha <strong>Outro</strong> no agendamento e descreva do seu jeito, com o preço.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Orçamento pelo WhatsApp</h3>
+      <p>Na aba <strong>Orçamento</strong> você monta a proposta do seu jeito: procedimento, descrição, valor e as formas de pagamento que aceita. A mensagem sai prontinha e bonita no WhatsApp da cliente, para ela escolher como pagar. Também dá para tocar em <strong>Orçamento</strong> no cartão da cliente ou em <strong>Enviar orçamento</strong> num agendamento.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Usar como aplicativo no celular</h3>
+      <ol class="steps">
+        <li>Abra esta página no navegador do celular.</li>
+        <li>Toque nos três pontinhos do navegador (ou no botão de compartilhar).</li>
+        <li>Escolha <strong>“Adicionar à tela inicial”</strong>.</li>
+        <li>Pronto: o Espaço Déia vira um ícone na tela, igual a um aplicativo.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<button type="button" class="fab" id="fab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  <span id="fabLabel">Novo agendamento</span>
+</button>
+
+<nav class="bottom" aria-label="Navegação">
+  <button type="button" data-view="agenda" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    Agenda
+  </button>
+  <button type="button" data-view="clientes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/></svg>
+    Clientes
+  </button>
+  <button type="button" data-view="orcamento">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>
+    Orçamento
+  </button>
+  <button type="button" data-view="mais">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+    Mais
+  </button>
+</nav>
+
+<!-- ===== FORM CLIENTE ===== -->
+<div class="overlay" id="overlayClient">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="clientFormTitle">
+    <div class="grab"></div>
+    <h3 id="clientFormTitle">Nova cliente</h3>
+    <p class="sub">Preencha o nome e o WhatsApp para poder confirmar os horários.</p>
+    <div class="form-error" id="clientError"></div>
+    <form id="clientForm" novalidate>
+      <div class="field">
+        <label for="cName">Nome da cliente</label>
+        <input id="cName" type="text" autocomplete="name" placeholder="Ex.: Maria Silva">
+      </div>
+      <div class="field">
+        <label for="cPhone">WhatsApp / telefone</label>
+        <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: (11) 98765-4321">
+      </div>
+      <div class="field">
+        <label for="cEmail">E-mail <span class="opt">(opcional)</span></label>
+        <input id="cEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@email.com">
+      </div>
+      <div class="field">
+        <label for="cObs">Observações <span class="opt">(opcional)</span></label>
+        <textarea id="cObs" placeholder="Ex.: prefere horário no fim da tarde, alergia a algum produto…"></textarea>
+      </div>
+      <div class="sheet-actions">
+        <button type="submit" class="btn primary block">Salvar cliente</button>
+        <button type="button" class="btn block" data-close>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== FORM AGENDAMENTO ===== -->
+<div class="overlay" id="overlayAppt">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="apptFormTitle">
+    <div class="grab"></div>
+    <h3 id="apptFormTitle">Novo agendamento</h3>
+    <p class="sub">Escolha a cliente, o dia, o horário e o procedimento.</p>
+    <div class="form-error" id="apptError"></div>
+    <form id="apptForm" novalidate>
+      <div class="field">
+        <label for="aClient">Cliente</label>
+        <select id="aClient"></select>
+        <div class="hint" id="aClientHint" style="display:none">Ainda não há cliente cadastrada. Feche aqui, toque em <strong>Clientes</strong> e cadastre a primeira.</div>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="aDate">Data</label>
+          <input id="aDate" type="date">
+        </div>
+        <div class="field">
+          <label for="aTime">Horário</label>
+          <input id="aTime" type="time">
+        </div>
+      </div>
+      <div class="field">
+        <label>Procedimento</label>
+        <div class="proc-chips" id="procChips"></div>
+      </div>
+      <div class="field" id="otherProcField" style="display:none">
+        <label for="aOtherProc">Qual é o serviço?</label>
+        <input id="aOtherProc" type="text" placeholder="Descreva o serviço">
+      </div>
+      <div class="field">
+        <label for="aDesc">Descrição do serviço <span class="opt">(opcional)</span></label>
+        <textarea id="aDesc" placeholder="Ex.: aplicação na testa e ao redor dos olhos, 2ª sessão…"></textarea>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="aPrice">Preço (R$)</label>
+          <input id="aPrice" type="text" inputmode="decimal" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label for="aPay">Forma de pagamento</label>
+          <select id="aPay">
+            <option value="Pix">Pix</option>
+            <option value="Cartão">Cartão</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="aStatus">Situação</label>
+        <select id="aStatus">
+          <option value="agendado">Agendado</option>
+          <option value="confirmado">Confirmado</option>
+          <option value="realizado">Realizado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="sheet-actions">
+        <button type="submit" class="btn primary block">Salvar agendamento</button>
+        <button type="button" class="btn block" data-close>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== CONFIRMAÇÃO ===== -->
+<div class="overlay" id="overlayConfirm">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="grab"></div>
+    <h3 id="confirmTitle">Tem certeza?</h3>
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn danger block" id="confirmYes">Sim, pode fazer</button>
+      <button type="button" class="btn block" data-close>Não, voltar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "espaco-deia-agenda-v1";
+  var PROCEDURES = ["Botox","Preenchimento","Enzimas — redução de gordura","Bigode chinês","Outro"];
+  var STATUS_LABEL = {agendado:"Agendado",confirmado:"Confirmado",realizado:"Realizado",cancelado:"Cancelado"};
+
+  var state = load();
+  var currentView = "agenda";
+  var agendaFilter = "hoje";
+  var editingClientId = null;
+  var editingApptId = null;
+  var selectedProc = PROCEDURES[0];
+  var confirmCallback = null;
+  var toastTimer = null;
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return {clients:[],appointments:[]};
+      var data = JSON.parse(raw);
+      return {
+        clients: Array.isArray(data.clients) ? data.clients : [],
+        appointments: Array.isArray(data.appointments) ? data.appointments : []
+      };
+    }catch(e){ return {clients:[],appointments:[]}; }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+  }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- datas e valores ---------- */
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function parseDate(iso){
+    var p = String(iso||"").split("-");
+    if(p.length !== 3) return null;
+    return new Date(+p[0], +p[1]-1, +p[2]);
+  }
+  function fmtDate(iso){
+    var d = parseDate(iso);
+    if(!d) return iso || "";
+    return pad(d.getDate()) + "/" + pad(d.getMonth()+1) + "/" + d.getFullYear();
+  }
+  function fmtDateLong(iso){
+    var d = parseDate(iso);
+    if(!d) return iso || "";
+    var s = d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function fmtMoney(v){
+    return (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  }
+  function parseMoney(s){
+    if(typeof s === "number") return s;
+    var t = String(s||"").replace(/[^\d.,-]/g,"").trim();
+    if(!t) return 0;
+    if(t.indexOf(",") > -1) t = t.replace(/\./g,"").replace(",",".");
+    var n = parseFloat(t);
+    return isNaN(n) ? 0 : n;
+  }
+  function normalize(s){
+    return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  }
+  function clientById(id){
+    for(var i=0;i<state.clients.length;i++) if(state.clients[i].id === id) return state.clients[i];
+    return null;
+  }
+  function sortedAppts(){
+    return state.appointments.slice().sort(function(a,b){
+      var ka = a.date + "T" + (a.time||"00:00"), kb = b.date + "T" + (b.time||"00:00");
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    });
+  }
+
+  /* ---------- WhatsApp ---------- */
+  function whatsNumber(phone){
+    var digits = String(phone||"").replace(/\D/g,"");
+    if(digits.length === 10 || digits.length === 11) digits = "55" + digits;
+    return digits;
+  }
+  function whatsLink(client, appt){
+    var num = whatsNumber(client && client.phone);
+    if(num.length < 12) return null;
+    var first = String(client.name||"").trim().split(/\s+/)[0];
+    var msg = "Olá, " + first + "! Aqui é do Espaço Déia Centro de Estética. " +
+      "Passando para confirmar seu horário: " + fmtDate(appt.date) + " às " + appt.time +
+      " para " + appt.procedure + ". Posso confirmar?";
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+  }
+  function whatsHelloLink(client){
+    var num = whatsNumber(client && client.phone);
+    if(num.length < 12) return null;
+    var first = String(client.name||"").trim().split(/\s+/)[0];
+    var msg = "Olá, " + first + "! Aqui é do Espaço Déia Centro de Estética.";
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+  }
+
+  var ICON_WHATS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+  var ICON_PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5 19.5 7.5 8 19l-4 1 1-4Z"/></svg>';
+  var ICON_TAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>';
+
+  /* ---------- render: resumo ---------- */
+  function renderSummary(){
+    var today = todayISO();
+    var now = new Date();
+    var monthPrefix = now.getFullYear() + "-" + pad(now.getMonth()+1);
+    var todayCount = 0, upcoming = 0, monthTotal = 0;
+    state.appointments.forEach(function(a){
+      if(a.date === today && a.status !== "cancelado") todayCount++;
+      if(a.date > today && (a.status === "agendado" || a.status === "confirmado")) upcoming++;
+      if(a.status === "realizado" && String(a.date).indexOf(monthPrefix) === 0) monthTotal += Number(a.price)||0;
+    });
+    $("sumToday").textContent = todayCount;
+    $("sumUpcoming").textContent = upcoming;
+    $("sumMonth").textContent = fmtMoney(monthTotal);
+  }
+
+  /* ---------- render: agenda ---------- */
+  function apptCard(a){
+    var client = clientById(a.clientId);
+    var name = client ? client.name : "Cliente removida";
+    var d = parseDate(a.date);
+    var dayLbl = a.date === todayISO() ? "Hoje" :
+      (d ? d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","") + " " + pad(d.getDate()) + "/" + pad(d.getMonth()+1) : "");
+    var link = client ? whatsLink(client, a) : null;
+    var html = '<article class="card appt' + (a.status === "cancelado" ? " cancelled" : "") + '">';
+    html += '<div class="time"><div class="hh">' + esc(a.time || "--:--") + '</div><div class="dd">' + esc(dayLbl) + '</div></div>';
+    html += '<div class="body">';
+    html += '<div class="who">' + esc(name) + '</div>';
+    html += '<div class="proc">' + esc(a.procedure) + '</div>';
+    if(a.description) html += '<div class="desc">' + esc(a.description) + '</div>';
+    html += '<div class="meta">';
+    html += '<span class="pill st-' + esc(a.status) + '">' + esc(STATUS_LABEL[a.status] || a.status) + '</span>';
+    if(Number(a.price) > 0) html += '<span class="pill price">' + esc(fmtMoney(a.price)) + '</span>';
+    if(a.payment) html += '<span class="pill pay">' + esc(a.payment) + '</span>';
+    html += '</div>';
+    html += '<div class="card-actions">';
+    if(link && a.status !== "cancelado" && a.status !== "realizado")
+      html += '<a class="btn whats" href="' + esc(link) + '" target="_blank" rel="noopener">' + ICON_WHATS + 'Confirmar no WhatsApp</a>';
+    if(a.status === "agendado")
+      html += '<button type="button" class="btn soft" data-act="confirm" data-id="' + a.id + '">' + ICON_CHECK + 'Confirmado</button>';
+    if(a.status === "agendado" || a.status === "confirmado")
+      html += '<button type="button" class="btn soft" data-act="done" data-id="' + a.id + '">' + ICON_CHECK + 'Realizado</button>';
+    if(a.status === "agendado" || a.status === "confirmado")
+      html += '<button type="button" class="btn soft" data-act="quote-appt" data-id="' + a.id + '">' + ICON_TAG + 'Enviar orçamento</button>';
+    html += '<button type="button" class="btn" data-act="edit-appt" data-id="' + a.id + '">' + ICON_PENCIL + 'Editar</button>';
+    html += '<button type="button" class="btn danger" data-act="del-appt" data-id="' + a.id + '">Excluir</button>';
+    html += '</div></div></article>';
+    return html;
+  }
+
+  function renderAgenda(){
+    var today = todayISO();
+    var all = sortedAppts();
+    var list, emptyTitle, emptyText;
+    if(agendaFilter === "hoje"){
+      list = all.filter(function(a){ return a.date === today; });
+      emptyTitle = "Nenhum atendimento hoje";
+      emptyText = "Quando você marcar um horário para hoje, ele aparece aqui.";
+    }else if(agendaFilter === "proximos"){
+      list = all.filter(function(a){ return a.date > today && a.status !== "cancelado"; });
+      emptyTitle = "Nenhum agendamento próximo";
+      emptyText = "Os próximos horários marcados vão aparecer aqui, em ordem de data.";
+    }else{
+      list = all.slice().reverse();
+      emptyTitle = "Nenhum agendamento ainda";
+      emptyText = "Toque em “Novo agendamento” para marcar o primeiro horário.";
+    }
+
+    var box = $("agendaList");
+    if(!list.length){
+      var extra = "";
+      if(agendaFilter === "hoje"){
+        var next = all.filter(function(a){ return a.date > today && a.status !== "cancelado"; })[0];
+        if(next){
+          var c = clientById(next.clientId);
+          extra = '<p style="margin:10px 0 0;font-weight:700;color:var(--rose-deep)">Próximo horário: ' +
+            esc(fmtDate(next.date)) + ' às ' + esc(next.time) + (c ? " — " + esc(c.name) : "") + '</p>';
+        }
+      }
+      box.innerHTML = '<div class="empty"><div class="big">' + emptyTitle + '</div>' + emptyText + extra +
+        '<br><button type="button" class="btn primary" data-act="new-appt">Novo agendamento</button></div>';
+      return;
+    }
+
+    if(agendaFilter === "hoje"){
+      box.innerHTML = '<div class="list">' + list.map(apptCard).join("") + '</div>';
+      return;
+    }
+    // agrupa por dia
+    var html = "", lastDay = null;
+    list.forEach(function(a){
+      if(a.date !== lastDay){
+        if(lastDay !== null) html += '</div>';
+        html += '<div class="day-title">' + esc(fmtDateLong(a.date)) + ' · ' + esc(fmtDate(a.date)) + '</div><div class="list">';
+        lastDay = a.date;
+      }
+      html += apptCard(a);
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  /* ---------- render: clientes ---------- */
+  function renderClients(){
+    var q = normalize($("clientSearch").value);
+    var today = todayISO();
+    var clients = state.clients.slice().sort(function(a,b){
+      return normalize(a.name) < normalize(b.name) ? -1 : 1;
+    });
+    if(q) clients = clients.filter(function(c){ return normalize(c.name).indexOf(q) > -1; });
+
+    var box = $("clientList");
+    if(!state.clients.length){
+      box.innerHTML = '<div class="empty"><div class="big">Nenhuma cliente cadastrada</div>' +
+        'Cadastre a primeira cliente para começar a agendar os procedimentos.' +
+        '<br><button type="button" class="btn primary" data-act="new-client">Cadastrar cliente</button></div>';
+      return;
+    }
+    if(!clients.length){
+      box.innerHTML = '<div class="empty"><div class="big">Não achei esse nome</div>Confira a escrita ou cadastre uma cliente nova.</div>';
+      return;
+    }
+    box.innerHTML = clients.map(function(c){
+      var mine = sortedAppts().filter(function(a){ return a.clientId === c.id; });
+      var next = mine.filter(function(a){
+        return a.date >= today && (a.status === "agendado" || a.status === "confirmado");
+      })[0];
+      var doneCount = mine.filter(function(a){ return a.status === "realizado"; }).length;
+      var link = whatsHelloLink(c);
+      var html = '<article class="card client">';
+      html += '<div class="who">' + esc(c.name) + '</div>';
+      if(c.phone) html += '<div class="line">' + esc(c.phone) + '</div>';
+      if(c.email) html += '<div class="line">' + esc(c.email) + '</div>';
+      if(c.obs) html += '<div class="obs">' + esc(c.obs) + '</div>';
+      if(next) html += '<div class="next">Próximo: ' + esc(fmtDate(next.date)) + ' às ' + esc(next.time) + ' — ' + esc(next.procedure) + '</div>';
+      else if(doneCount) html += '<div class="next">' + doneCount + (doneCount === 1 ? ' procedimento realizado' : ' procedimentos realizados') + '</div>';
+      html += '<div class="card-actions">';
+      html += '<button type="button" class="btn primary" data-act="schedule-for" data-id="' + c.id + '">Agendar</button>';
+      html += '<button type="button" class="btn soft" data-act="quote-for" data-id="' + c.id + '">' + ICON_TAG + 'Orçamento</button>';
+      if(link) html += '<a class="btn whats" href="' + esc(link) + '" target="_blank" rel="noopener">' + ICON_WHATS + 'WhatsApp</a>';
+      html += '<button type="button" class="btn" data-act="edit-client" data-id="' + c.id + '">' + ICON_PENCIL + 'Editar</button>';
+      html += '<button type="button" class="btn danger" data-act="del-client" data-id="' + c.id + '">Excluir</button>';
+      html += '</div></article>';
+      return html;
+    }).join("");
+  }
+
+  function renderAll(){
+    renderSummary();
+    renderAgenda();
+    renderClients();
+  }
+
+  /* ---------- navegação ---------- */
+  function showView(view){
+    currentView = view;
+    ["agenda","clientes","orcamento","mais"].forEach(function(v){
+      $("view-" + v).classList.toggle("active", v === view);
+    });
+    document.querySelectorAll("nav.bottom button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-view") === view);
+    });
+    var fab = $("fab");
+    if(view === "mais" || view === "orcamento"){ fab.style.display = "none"; }
+    else{
+      fab.style.display = "";
+      $("fabLabel").textContent = view === "clientes" ? "Nova cliente" : "Novo agendamento";
+    }
+    if(view === "orcamento"){
+      fillQuoteClients($("qClient").value || null);
+      renderQuoteChips();
+      updateQuote();
+    }
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll("nav.bottom button").forEach(function(b){
+    b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+  });
+  document.querySelectorAll("[data-filter]").forEach(function(b){
+    b.addEventListener("click", function(){
+      agendaFilter = b.getAttribute("data-filter");
+      document.querySelectorAll("[data-filter]").forEach(function(x){
+        x.classList.toggle("on", x === b);
+      });
+      renderAgenda();
+    });
+  });
+  $("clientSearch").addEventListener("input", renderClients);
+  $("fab").addEventListener("click", function(){
+    if(currentView === "clientes") openClientForm(null);
+    else openApptForm(null, null);
+  });
+
+  /* ---------- folhas / modais ---------- */
+  function openOverlay(id){ $(id).classList.add("open"); }
+  function closeOverlays(){
+    document.querySelectorAll(".overlay").forEach(function(o){ o.classList.remove("open"); });
+  }
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click", closeOverlays);
+  });
+  document.querySelectorAll(".overlay").forEach(function(o){
+    o.addEventListener("click", function(e){ if(e.target === o) closeOverlays(); });
+  });
+
+  function showError(id, msg){
+    var el = $(id);
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+  function hideError(id){ $(id).classList.remove("show"); }
+
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  function askConfirm(title, html, yesLabel, cb){
+    $("confirmTitle").textContent = title;
+    $("confirmText").innerHTML = html;
+    $("confirmYes").textContent = yesLabel;
+    confirmCallback = cb;
+    openOverlay("overlayConfirm");
+  }
+  $("confirmYes").addEventListener("click", function(){
+    closeOverlays();
+    if(confirmCallback) confirmCallback();
+    confirmCallback = null;
+  });
+
+  /* ---------- cliente: formulário ---------- */
+  function openClientForm(client){
+    editingClientId = client ? client.id : null;
+    $("clientFormTitle").textContent = client ? "Editar cliente" : "Nova cliente";
+    hideError("clientError");
+    $("cName").value = client ? client.name : "";
+    $("cPhone").value = client ? (client.phone||"") : "";
+    $("cEmail").value = client ? (client.email||"") : "";
+    $("cObs").value = client ? (client.obs||"") : "";
+    openOverlay("overlayClient");
+    setTimeout(function(){ $("cName").focus(); }, 60);
+  }
+  $("clientForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("cName").value.trim();
+    if(!name){ showError("clientError","Escreva o nome da cliente para salvar."); $("cName").focus(); return; }
+    var data = {
+      name: name,
+      phone: $("cPhone").value.trim(),
+      email: $("cEmail").value.trim(),
+      obs: $("cObs").value.trim()
+    };
+    if(editingClientId){
+      var c = clientById(editingClientId);
+      if(c) Object.assign(c, data);
+      toast("Cliente atualizada");
+    }else{
+      data.id = uid();
+      state.clients.push(data);
+      toast("Cliente cadastrada");
+    }
+    save(); closeOverlays(); renderAll();
+  });
+
+  /* ---------- agendamento: formulário ---------- */
+  function renderProcChips(){
+    $("procChips").innerHTML = PROCEDURES.map(function(p){
+      return '<button type="button" data-proc="' + esc(p) + '"' +
+        (p === selectedProc ? ' class="on"' : '') + '>' + esc(p) + '</button>';
+    }).join("");
+    $("otherProcField").style.display = selectedProc === "Outro" ? "" : "none";
+  }
+  $("procChips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-proc]");
+    if(!b) return;
+    selectedProc = b.getAttribute("data-proc");
+    renderProcChips();
+    if(selectedProc === "Outro") $("aOtherProc").focus();
+  });
+
+  function fillClientSelect(selectedId){
+    var sel = $("aClient");
+    var clients = state.clients.slice().sort(function(a,b){
+      return normalize(a.name) < normalize(b.name) ? -1 : 1;
+    });
+    sel.innerHTML = clients.map(function(c){
+      return '<option value="' + c.id + '"' + (c.id === selectedId ? " selected" : "") + '>' + esc(c.name) + '</option>';
+    }).join("");
+    $("aClientHint").style.display = clients.length ? "none" : "";
+    sel.disabled = !clients.length;
+  }
+
+  function openApptForm(appt, presetClientId){
+    editingApptId = appt ? appt.id : null;
+    $("apptFormTitle").textContent = appt ? "Editar agendamento" : "Novo agendamento";
+    hideError("apptError");
+    fillClientSelect(appt ? appt.clientId : presetClientId);
+    $("aDate").value = appt ? appt.date : todayISO();
+    $("aTime").value = appt ? appt.time : "";
+    if(appt && PROCEDURES.indexOf(appt.procedure) > -1){
+      selectedProc = appt.procedure;
+      $("aOtherProc").value = "";
+    }else if(appt){
+      selectedProc = "Outro";
+      $("aOtherProc").value = appt.procedure;
+    }else{
+      selectedProc = PROCEDURES[0];
+      $("aOtherProc").value = "";
+    }
+    renderProcChips();
+    $("aDesc").value = appt ? (appt.description||"") : "";
+    $("aPrice").value = appt && Number(appt.price) > 0
+      ? Number(appt.price).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) : "";
+    $("aPay").value = appt ? (appt.payment||"Pix") : "Pix";
+    $("aStatus").value = appt ? appt.status : "agendado";
+    openOverlay("overlayAppt");
+  }
+
+  $("apptForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!state.clients.length){
+      showError("apptError","Primeiro cadastre uma cliente na aba Clientes.");
+      return;
+    }
+    var clientId = $("aClient").value;
+    var date = $("aDate").value;
+    var time = $("aTime").value;
+    var procedure = selectedProc === "Outro" ? $("aOtherProc").value.trim() : selectedProc;
+    if(!clientId){ showError("apptError","Escolha a cliente."); return; }
+    if(!date){ showError("apptError","Escolha a data do atendimento."); $("aDate").focus(); return; }
+    if(!time){ showError("apptError","Escolha o horário do atendimento."); $("aTime").focus(); return; }
+    if(!procedure){ showError("apptError","Descreva qual é o serviço."); $("aOtherProc").focus(); return; }
+    var data = {
+      clientId: clientId,
+      date: date,
+      time: time,
+      procedure: procedure,
+      description: $("aDesc").value.trim(),
+      price: parseMoney($("aPrice").value),
+      payment: $("aPay").value,
+      status: $("aStatus").value
+    };
+    if(editingApptId){
+      for(var i=0;i<state.appointments.length;i++){
+        if(state.appointments[i].id === editingApptId) Object.assign(state.appointments[i], data);
+      }
+      toast("Agendamento atualizado");
+    }else{
+      data.id = uid();
+      state.appointments.push(data);
+      toast("Horário marcado");
+      if(date === todayISO()) agendaFilter = "hoje";
+      else if(date > todayISO()) agendaFilter = "proximos";
+      document.querySelectorAll("[data-filter]").forEach(function(x){
+        x.classList.toggle("on", x.getAttribute("data-filter") === agendaFilter);
+      });
+    }
+    save(); closeOverlays(); renderAll();
+  });
+
+  /* ---------- ações dos cartões ---------- */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-act]");
+    if(!b) return;
+    var act = b.getAttribute("data-act");
+    var id = b.getAttribute("data-id");
+
+    if(act === "new-appt"){ openApptForm(null, null); }
+    else if(act === "new-client"){ openClientForm(null); }
+    else if(act === "schedule-for"){ openApptForm(null, id); }
+    else if(act === "quote-for"){ openQuote(id, null); }
+    else if(act === "quote-appt"){
+      var qa = state.appointments.filter(function(x){ return x.id === id; })[0];
+      if(qa) openQuote(qa.clientId, qa);
+    }
+    else if(act === "edit-client"){ openClientForm(clientById(id)); }
+    else if(act === "edit-appt"){
+      var a = state.appointments.filter(function(x){ return x.id === id; })[0];
+      if(a) openApptForm(a, null);
+    }
+    else if(act === "confirm" || act === "done"){
+      state.appointments.forEach(function(x){
+        if(x.id === id) x.status = act === "confirm" ? "confirmado" : "realizado";
+      });
+      save(); renderAll();
+      toast(act === "confirm" ? "Horário confirmado" : "Procedimento realizado");
+    }
+    else if(act === "del-appt"){
+      var ap = state.appointments.filter(function(x){ return x.id === id; })[0];
+      var cl = ap ? clientById(ap.clientId) : null;
+      askConfirm("Excluir agendamento?",
+        "O horário de <strong>" + esc(cl ? cl.name : "cliente") + "</strong> em " +
+        esc(ap ? fmtDate(ap.date) : "") + " às " + esc(ap ? ap.time : "") + " será apagado.",
+        "Sim, excluir",
+        function(){
+          state.appointments = state.appointments.filter(function(x){ return x.id !== id; });
+          save(); renderAll(); toast("Agendamento excluído");
+        });
+    }
+    else if(act === "del-client"){
+      var c = clientById(id);
+      var count = state.appointments.filter(function(x){ return x.clientId === id; }).length;
+      askConfirm("Excluir cliente?",
+        "<strong>" + esc(c ? c.name : "") + "</strong> será apagada" +
+        (count ? ", junto com " + count + (count === 1 ? " agendamento dela" : " agendamentos dela") : "") + ".",
+        "Sim, excluir",
+        function(){
+          state.clients = state.clients.filter(function(x){ return x.id !== id; });
+          state.appointments = state.appointments.filter(function(x){ return x.clientId !== id; });
+          save(); renderAll(); toast("Cliente excluída");
+        });
+    }
+  });
+
+  /* ---------- orçamento pelo WhatsApp ---------- */
+  var PAY_OPTIONS = [
+    {id:"pix", label:"Pix"},
+    {id:"credito", label:"Cartão de crédito"},
+    {id:"debito", label:"Cartão de débito"},
+    {id:"dinheiro", label:"Dinheiro"},
+    {id:"parcelado", label:"Parcelado"}
+  ];
+  var quoteProc = PROCEDURES[0];
+  var quotePay = {pix:true, credito:true, debito:false, dinheiro:false, parcelado:false};
+
+  function renderQuoteChips(){
+    $("qProcChips").innerHTML = PROCEDURES.map(function(p){
+      return '<button type="button" data-qproc="' + esc(p) + '"' +
+        (p === quoteProc ? ' class="on"' : '') + '>' + esc(p) + '</button>';
+    }).join("");
+    $("qOtherField").style.display = quoteProc === "Outro" ? "" : "none";
+    $("qPayChips").innerHTML = PAY_OPTIONS.map(function(o){
+      return '<button type="button" data-qpay="' + o.id + '"' +
+        (quotePay[o.id] ? ' class="on"' : '') + ' aria-pressed="' + !!quotePay[o.id] + '">' + esc(o.label) + '</button>';
+    }).join("");
+    $("qParcelField").style.display = quotePay.parcelado ? "" : "none";
+  }
+
+  function fillQuoteClients(selectedId){
+    var sel = $("qClient");
+    var clients = state.clients.slice().sort(function(a,b){
+      return normalize(a.name) < normalize(b.name) ? -1 : 1;
+    });
+    var html = clients.map(function(c){
+      return '<option value="' + c.id + '">' + esc(c.name) + '</option>';
+    }).join("");
+    html += '<option value="__manual__">Outra pessoa (digitar nome e WhatsApp)</option>';
+    sel.innerHTML = html;
+    var exists = selectedId === "__manual__" ||
+      clients.some(function(c){ return c.id === selectedId; });
+    if(exists) sel.value = selectedId;
+    else if(clients.length) sel.value = clients[0].id;
+    else sel.value = "__manual__";
+    $("qManual").style.display = sel.value === "__manual__" ? "" : "none";
+  }
+
+  function quoteClientInfo(){
+    var v = $("qClient").value;
+    if(v && v !== "__manual__"){
+      var c = clientById(v);
+      if(c) return {name:c.name, phone:c.phone || "", registered:true};
+    }
+    return {name:$("qName").value.trim(), phone:$("qPhone").value.trim(), registered:false};
+  }
+  function quoteProcedureName(){
+    return quoteProc === "Outro" ? $("qOtherProc").value.trim() : quoteProc;
+  }
+  function quotePayLabels(){
+    return PAY_OPTIONS.filter(function(o){ return quotePay[o.id]; }).map(function(o){
+      if(o.id === "parcelado") return "Parcelado em até " + $("qParcelas").value + "x no cartão";
+      return o.label;
+    });
+  }
+
+  function buildQuoteMessage(){
+    var info = quoteClientInfo();
+    var first = info.name ? info.name.trim().split(/\s+/)[0] : "";
+    var proc = quoteProcedureName();
+    var desc = $("qDesc").value.trim();
+    var price = parseMoney($("qPrice").value);
+    var note = $("qNote").value.trim();
+    var pays = quotePayLabels();
+    var lines = [];
+    lines.push("Olá" + (first ? ", " + first : "") + "! 💗");
+    lines.push("Aqui é do *Espaço Déia Centro de Estética*.");
+    lines.push("");
+    lines.push("Preparei seu orçamento com carinho:");
+    lines.push("");
+    lines.push("✨ *Procedimento:* " + (proc || "—"));
+    if(desc) lines.push("📝 " + desc);
+    lines.push("💰 *Valor:* " + (price > 0 ? fmtMoney(price) : "a definir"));
+    lines.push("");
+    lines.push("💳 *Formas de pagamento* — escolha a melhor para você:");
+    if(pays.length) pays.forEach(function(p){ lines.push("• " + p); });
+    else lines.push("• A combinar");
+    if(note){ lines.push(""); lines.push(note); }
+    lines.push("");
+    lines.push("Qualquer dúvida, é só me chamar por aqui. Será um prazer te atender! 🌸");
+    return lines.join("\n");
+  }
+
+  function updateQuote(){
+    var msg = buildQuoteMessage();
+    $("qPreview").innerHTML = esc(msg).replace(/\*([^*]+)\*/g, "<strong>$1</strong>");
+    var num = whatsNumber(quoteClientInfo().phone);
+    $("qSend").href = num.length >= 12
+      ? "https://wa.me/" + num + "?text=" + encodeURIComponent(msg)
+      : "#";
+  }
+
+  function validateQuote(needPhone){
+    if(!quoteProcedureName()) return "Descreva qual é o procedimento do orçamento.";
+    if(parseMoney($("qPrice").value) <= 0) return "Coloque o valor do procedimento para enviar o orçamento.";
+    if(!quotePayLabels().length) return "Marque pelo menos uma forma de pagamento para a cliente escolher.";
+    if(needPhone){
+      var info = quoteClientInfo();
+      if(whatsNumber(info.phone).length < 12){
+        return info.registered
+          ? "Essa cliente está sem WhatsApp válido no cadastro. Edite o cadastro dela na aba Clientes, ou copie a mensagem aqui embaixo."
+          : "Coloque o WhatsApp dela com DDD para enviar, ou copie a mensagem aqui embaixo.";
+      }
+    }
+    return "";
+  }
+
+  function openQuote(clientId, appt){
+    hideError("qError");
+    quotePay = {pix:true, credito:true, debito:false, dinheiro:false, parcelado:false};
+    $("qParcelas").value = "3";
+    $("qNote").value = "";
+    $("qName").value = "";
+    $("qPhone").value = "";
+    if(appt){
+      if(PROCEDURES.indexOf(appt.procedure) > -1){
+        quoteProc = appt.procedure;
+        $("qOtherProc").value = "";
+      }else{
+        quoteProc = "Outro";
+        $("qOtherProc").value = appt.procedure;
+      }
+      $("qDesc").value = appt.description || "";
+      $("qPrice").value = Number(appt.price) > 0
+        ? Number(appt.price).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) : "";
+      if(appt.payment === "Cartão"){ quotePay.credito = true; quotePay.debito = true; quotePay.pix = false; }
+      else if(appt.payment === "Dinheiro"){ quotePay.dinheiro = true; quotePay.pix = false; quotePay.credito = false; }
+    }else{
+      quoteProc = PROCEDURES[0];
+      $("qOtherProc").value = "";
+      $("qDesc").value = "";
+      $("qPrice").value = "";
+    }
+    fillQuoteClients(clientId || (appt ? appt.clientId : null));
+    showView("orcamento");
+  }
+
+  $("qProcChips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-qproc]");
+    if(!b) return;
+    quoteProc = b.getAttribute("data-qproc");
+    renderQuoteChips();
+    updateQuote();
+    if(quoteProc === "Outro") $("qOtherProc").focus();
+  });
+  $("qPayChips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-qpay]");
+    if(!b) return;
+    var id = b.getAttribute("data-qpay");
+    quotePay[id] = !quotePay[id];
+    renderQuoteChips();
+    updateQuote();
+  });
+  $("qClient").addEventListener("change", function(){
+    $("qManual").style.display = this.value === "__manual__" ? "" : "none";
+    hideError("qError");
+    updateQuote();
+  });
+  ["qName","qPhone","qOtherProc","qDesc","qPrice","qNote"].forEach(function(id){
+    $(id).addEventListener("input", updateQuote);
+  });
+  $("qParcelas").addEventListener("change", updateQuote);
+
+  $("qSend").addEventListener("click", function(e){
+    var err = validateQuote(true);
+    if(err){
+      e.preventDefault();
+      showError("qError", err);
+      $("qError").scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    hideError("qError");
+    toast("Abrindo o WhatsApp com o orçamento pronto");
+  });
+
+  function copyText(text, done){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      ta.remove();
+      done();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    }else fallback();
+  }
+  $("qCopy").addEventListener("click", function(){
+    var err = validateQuote(false);
+    if(err){
+      showError("qError", err);
+      $("qError").scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    hideError("qError");
+    copyText(buildQuoteMessage(), function(){ toast("Mensagem do orçamento copiada"); });
+  });
+
+  /* ---------- backup ---------- */
+  $("btnBackup").addEventListener("click", function(){
+    var payload = {
+      app: "espaco-deia-agenda",
+      exportedAt: new Date().toISOString(),
+      clients: state.clients,
+      appointments: state.appointments
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "espaco-deia-backup-" + todayISO() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    toast("Backup baixado");
+  });
+
+  $("btnRestore").addEventListener("click", function(){ $("restoreFile").click(); });
+  $("restoreFile").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var data;
+      try{ data = JSON.parse(String(reader.result)); }
+      catch(err){ toast("Esse arquivo não é um backup válido"); return; }
+      if(!data || !Array.isArray(data.clients) || !Array.isArray(data.appointments)){
+        toast("Esse arquivo não é um backup válido");
+        return;
+      }
+      askConfirm("Restaurar backup?",
+        "Os dados atuais serão substituídos pelos do arquivo: <strong>" +
+        data.clients.length + (data.clients.length === 1 ? " cliente" : " clientes") + "</strong> e <strong>" +
+        data.appointments.length + (data.appointments.length === 1 ? " agendamento" : " agendamentos") + "</strong>.",
+        "Sim, restaurar",
+        function(){
+          state = {clients: data.clients, appointments: data.appointments};
+          save(); renderAll(); showView("agenda");
+          toast("Backup restaurado");
+        });
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- início ---------- */
+  $("todayLine").textContent = fmtDateLong(todayISO());
+  renderAll();
+})();
+</script>
+</body>
+</html>
